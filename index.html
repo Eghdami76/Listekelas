@@ -1,0 +1,356 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ابزار مدیریت حضور و غیاب کلاس</title>
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            flex: 1;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .lists-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .list-box {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        label {
+            font-weight: bold;
+            color: #34495e;
+            font-size: 15px;
+        }
+        .clear-btn {
+            background-color: #ecf0f1;
+            color: #7f8c8d;
+            border: 1px solid #bdc3c7;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .clear-btn:hover {
+            background-color: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: Tahoma;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+            direction: rtl;
+            line-height: 1.6;
+        }
+        .mic-btn {
+            margin-top: 8px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+        .mic-btn.recording {
+            background-color: #c0392b;
+            animation: pulse 1.5s infinite;
+        }
+        .compare-btn {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(39, 174, 96, 0.2);
+        }
+        .compare-btn:hover {
+            background-color: #219653;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #fdf2e9;
+            border-right: 5px solid #e67e22;
+            border-radius: 5px;
+            min-height: 50px;
+            display: none;
+        }
+        .result-box h3 {
+            margin-top: 0;
+            color: #d35400;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .missing-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        .missing-list li {
+            background-color: #ffeaa7;
+            color: #d63031;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 15px;
+            border: 1px solid #fdcb6e;
+        }
+        .empty-state {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        /* استایل فوتر طراح */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+            border-top: 1px solid #e0e0e0;
+        }
+        footer strong {
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>سیستم هوشمند مدیریت حضور و تکلیف</h2>
+    
+    <div class="lists-container">
+        <!-- کادر اول: لیست اصلی -->
+        <div class="list-box">
+            <div class="label-row">
+                <label>۱. لیست اصلی کلاس (اسامی کامل):</label>
+                <button class="clear-btn" onclick="document.getElementById('masterList').value=''">پاک کردن</button>
+            </div>
+            <textarea id="masterList" placeholder="اسامی کلاس را یک بار اینجا وارد کنید... (هر اسم در یک خط جدید یا با ویرگول)"></textarea>
+            <button class="mic-btn" id="micMaster">🎤 ضبط ویس لیست اصلی</button>
+        </div>
+
+        <!-- کادر دوم: لیست حاضرین -->
+        <div class="list-box">
+            <div class="label-row">
+                <label>۲. لیست حاضرین یا ارسال‌کنندگان تکلیف:</label>
+                <button class="clear-btn" onclick="document.getElementById('readList').value=''">پاک کردن</button>
+            </div>
+            <textarea id="readList" placeholder="اسامی حاضرین یا کسانی که تکلیف داده‌اند را اینجا بنویسید یا بخوانید..."></textarea>
+            <button class="mic-btn" id="micRead">🎤 ضبط ویس حاضرین</button>
+        </div>
+    </div>
+
+    <button class="compare-btn" id="compareBtn">مقایسه کن و غایبین / عدم ارسال تکلیف را نشان بده</button>
+
+    <!-- کادر نمایش نتیجه -->
+    <div class="result-box" id="resultBox">
+        <h3>نتایج (کسانی که در لیست دوم وجود ندارند):</h3>
+        <ul class="missing-list" id="missingList"></ul>
+    </div>
+</div>
+
+<footer>
+    طراح: <strong>سارا اقدامی مقدم</strong>
+</footer>
+
+<script>
+    // یکسان‌سازی حروف عربی/فارسی و حذف کاراکترهای اضافی
+    function normalizeText(text) {
+        if (!text) return "";
+        return text
+            .replace(/ي/g, 'ی')
+            .replace(/ك/g, 'ک')
+            .replace(/[^\u0600-\u06FF\s]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    // تبدیل متن به لیست
+    function parseList(text) {
+        let items = text.split(/[\n،,]+/);
+        let parsed = [];
+        for (let item of items) {
+            let normalized = normalizeText(item);
+            if (normalized) {
+                parsed.push({ original: item.trim(), normalized: normalized });
+            }
+        }
+        return parsed;
+    }
+
+    // عملیات مقایسه
+    document.getElementById('compareBtn').addEventListener('click', () => {
+        const masterText = document.getElementById('masterList').value;
+        const readText = document.getElementById('readList').value;
+
+        const masterNames = parseList(masterText);
+        const readNames = parseList(readText);
+
+        const readNormalizedSet = new Set(readNames.map(n => n.normalized));
+        const missingNames = masterNames.filter(name => !readNormalizedSet.has(name.normalized));
+
+        const resultBox = document.getElementById('resultBox');
+        const missingList = document.getElementById('missingList');
+        
+        missingList.innerHTML = ''; 
+
+        if (masterNames.length === 0) {
+            missingList.innerHTML = '<li class="empty-state" style="background:none; border:none; color:orange;">لطفاً ابتدا لیست اصلی کلاس را وارد کنید.</li>';
+        } else if (missingNames.length === 0) {
+            missingList.innerHTML = '<li class="empty-state" style="background:none; border:none;">عالی! همه افراد در لیست حاضرین/ارسال‌کنندگان هستند.</li>';
+        } else {
+            missingNames.forEach(name => {
+                const li = document.createElement('li');
+                li.textContent = name.original;
+                missingList.appendChild(li);
+            });
+        }
+        
+        resultBox.style.display = 'block';
+        // اسکرول خودکار به پایین برای دیدن نتیجه
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    });
+
+    // --- تنظیمات میکروفون (تبدیل گفتار به متن) ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (SpeechRecognition) {
+        setupSpeechRecognition('micMaster', 'masterList');
+        setupSpeechRecognition('micRead', 'readList');
+    } else {
+        alert("مرورگر شما از قابلیت میکروفون پشتیبانی نمی‌کند. لطفاً از Google Chrome استفاده کنید.");
+        document.getElementById('micMaster').disabled = true;
+        document.getElementById('micRead').disabled = true;
+    }
+
+    function setupSpeechRecognition(btnId, textareaId) {
+        const btn = document.getElementById(btnId);
+        const textarea = document.getElementById(textareaId);
+        const recognition = new SpeechRecognition();
+        
+        recognition.lang = 'fa-IR'; // زبان فارسی
+        recognition.continuous = true; // گوش دادن مداوم
+        recognition.interimResults = false; 
+
+        let isRecording = false;
+
+        btn.addEventListener('click', () => {
+            if (isRecording) {
+                recognition.stop();
+                btn.classList.remove('recording');
+                btn.textContent = btnId === 'micMaster' ? '🎤 ضبط ویس لیست اصلی' : '🎤 ضبط ویس حاضرین';
+                isRecording = false;
+            } else {
+                try {
+                    recognition.start();
+                    btn.classList.add('recording');
+                    btn.textContent = '⏹️ در حال ضبط... (برای توقف کلیک کنید)';
+                    isRecording = true;
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        });
+
+        recognition.onresult = (event) => {
+            let finalTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    // اضافه کردن خط جدید بعد از هر اسم برای جداسازی بهتر
+                    finalTranscript += event.results[i][0].transcript + '\n';
+                }
+            }
+            if (finalTranscript) {
+                // اگر قبلاً متنی وجود داشت، یک خط جدید اضافه میکنیم
+                if(textarea.value.length > 0 && !textarea.value.endsWith('\n')) {
+                    textarea.value += '\n';
+                }
+                textarea.value += finalTranscript;
+                // اسکرول به پایین تکست باکس
+                textarea.scrollTop = textarea.scrollHeight;
+            }
+        };
+
+        recognition.onerror = (event) => {
+            console.error('Speech recognition error', event.error);
+            btn.classList.remove('recording');
+            btn.textContent = btnId === 'micMaster' ? '🎤 ضبط ویس لیست اصلی' : '🎤 ضبط ویس حاضرین';
+            isRecording = false;
+            if (event.error === 'not-allowed') {
+                alert("دسترسی به میکروفون داده نشده است. لطفاً از تنظیمات مرورگر یا لینک HTTPS استفاده کنید.");
+            }
+        };
+
+        recognition.onend = () => {
+            // اگر سیستم به طور خودکار قطع شد ولی کاربر دکمه توقف را نزده بود، دوباره روشن شود
+            if (isRecording) {
+                try { recognition.start(); } catch(e) {}
+            }
+        };
+    }
+</script>
+
+</body>
+</html>
